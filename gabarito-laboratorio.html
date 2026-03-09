@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gabarito — Laboratório SQL</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Epilogue:wght@400;500;600;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #080a0f;
+        --surf: #0e1118;
+        --surf2: #151b26;
+        --surf3: #1c2333;
+        --border: #1e2840;
+        --accent: #00e5a0;
+        --blue: #4f8cff;
+        --purple: #a78bfa;
+        --warn: #fbbf24;
+        --red: #f87171;
+        --text: #e2e8f0;
+        --muted: #64748b;
+        --code-bg: #060810;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Epilogue", sans-serif;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Noise texture overlay */
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.4;
+      }
+
+      /* Grid lines */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(79, 140, 255, 0.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(79, 140, 255, 0.025) 1px, transparent 1px);
+        background-size: 48px 48px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ── TOPBAR ── */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        background: rgba(8, 10, 15, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 32px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .topbar-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        letter-spacing: 0.05em;
+      }
+
+      .topbar-logo .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent);
+        animation: blink 2s ease infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.3;
+        }
+      }
+
+      .topbar-nav {
+        display: flex;
+        gap: 4px;
+      }
+
+      .nav-btn {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        padding: 5px 12px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+
+      .nav-btn:hover,
+      .nav-btn.active {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: rgba(0, 229, 160, 0.06);
+      }
+
+      .topbar-pts {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .topbar-pts span {
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      /* ── HERO ── */
+      .hero {
+        position: relative;
+        z-index: 1;
+        padding: 72px 40px 56px;
+        max-width: 960px;
+        margin: 0 auto;
+        animation: heroIn 0.7s ease both;
+      }
+
+      @keyframes heroIn {
+        from {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.15em;
+        color: var(--accent);
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        padding: 5px 12px;
+        background: rgba(0, 229, 160, 0.08);
+        border: 1px solid rgba(0, 229, 160, 0.2);
+        border-radius: 4px;
+      }
+
+      .hero-eyebrow::before {
+        content: "▸";
+      }
+
+      .hero h1 {
+        font-size: clamp(32px, 5.5vw, 58px);
+        font-weight: 900;
+        line-height: 1.05;
+        letter-spacing: -0.03em;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, var(--text) 40%, var(--muted) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero h1 em {
+        font-style: normal;
+        background: linear-gradient(90deg, var(--accent), var(--blue));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-sub {
+        font-size: 15px;
+        color: var(--muted);
+        line-height: 1.7;
+        max-width: 560px;
+        margin-bottom: 32px;
+      }
+
+      .hero-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--surf2);
+        border: 1px solid var(--border);
+        padding: 6px 14px;
+        border-radius: 6px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .chip .pip {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+      }
+
+      /* ── MAIN ── */
+      .main {
+        position: relative;
+        z-index: 1;
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 0 40px 100px;
+      }
+
+      /* ── BLOCK HEADER ── */
+      .block-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 0 16px;
+        margin-bottom: 4px;
+        border-top: 1px solid var(--border);
+        animation: fadeUp 0.4s ease both;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .block-num {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 14px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .block-info {
+        flex: 1;
+      }
+
+      .block-title {
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+        margin-bottom: 2px;
+      }
+
+      .block-desc {
+        font-size: 12px;
+        color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+      }
+
+      .block-pts {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        padding: 4px 12px;
+        border-radius: 5px;
+        font-weight: 600;
+      }
+
+      /* ── CARD ── */
+      .card {
+        background: var(--surf);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 14px;
+        overflow: hidden;
+        transition: border-color 0.2s;
+        animation: fadeUp 0.4s ease both;
+      }
+
+      .card:hover {
+        border-color: var(--surf3);
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px 22px;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .card-tag {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        padding: 3px 10px;
+        border-radius: 4px;
+        text-transform: uppercase;
+        flex-shrink: 0;
+      }
+
+      .card-title {
+        font-size: 14px;
+        font-weight: 700;
+        flex: 1;
+        line-height: 1.4;
+      }
+
+      .card-pts {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+        flex-shrink: 0;
+      }
+
+      .card-chevron {
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+        color: var(--muted);
+        transition: transform 0.25s;
+      }
+
+      .card.open .card-chevron {
+        transform: rotate(180deg);
+      }
+
+      /* ── CARD BODY ── */
+      .card-body {
+        display: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .card.open .card-body {
+        display: block;
+      }
+
+      .card-section {
+        padding: 20px 22px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-section:last-child {
+        border-bottom: none;
+      }
+
+      .section-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+      }
+
+      .enunciado-text {
+        font-size: 14px;
+        line-height: 1.7;
+        color: #b0bcd0;
+      }
+
+      .enunciado-text strong {
+        color: var(--text);
+      }
+
+      /* ── CODE BLOCK ── */
+      .code-wrap {
+        position: relative;
+        background: var(--code-bg);
+        border: 1px solid #111827;
+        border-left: 3px solid var(--blue);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .code-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid #111827;
+      }
+
+      .code-lang {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        color: var(--muted);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .copy-btn {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        padding: 3px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .copy-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .copy-btn.copied {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      pre {
+        padding: 16px 18px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12.5px;
+        line-height: 1.75;
+        color: #c9d1e0;
+        overflow-x: auto;
+        white-space: pre;
+      }
+
+      /* SQL syntax highlight */
+      .kw {
+        color: #7dd3fc;
+        font-weight: 500;
+      }
+      .fn {
+        color: #6ee7b7;
+      }
+      .str {
+        color: #fde68a;
+      }
+      .cm {
+        color: #374151;
+        font-style: italic;
+      }
+      .num {
+        color: #fca5a5;
+      }
+      .op {
+        color: #a78bfa;
+      }
+
+      /* ── EXPLANATION ── */
+      .explanation {
+        background: rgba(79, 140, 255, 0.04);
+        border-left: 2px solid var(--blue);
+        padding: 12px 16px;
+        border-radius: 0 6px 6px 0;
+        font-size: 13px;
+        line-height: 1.7;
+        color: #8fa3c0;
+        margin-top: 14px;
+      }
+
+      .explanation strong {
+        color: var(--text);
+      }
+      .explanation code {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11.5px;
+        background: rgba(255, 255, 255, 0.06);
+        padding: 1px 6px;
+        border-radius: 3px;
+        color: var(--accent);
+      }
+
+      /* ── RESULT TABLE ── */
+      .result-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .result-label::before {
+        content: "";
+        width: 16px;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .result-table-wrap {
+        overflow-x: auto;
+      }
+
+      table.result {
+        width: 100%;
+        border-collapse: collapse;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+      }
+
+      table.result th {
+        background: var(--surf3);
+        color: var(--accent);
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        padding: 7px 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+      }
+
+      table.result td {
+        padding: 6px 12px;
+        color: #8892a4;
+        border-bottom: 1px solid rgba(30, 40, 64, 0.5);
+        font-size: 11px;
+      }
+
+      table.result tr:last-child td {
+        border-bottom: none;
+      }
+      table.result tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      /* ── BONUS CARD ── */
+      .bonus-banner {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: linear-gradient(
+          135deg,
+          rgba(251, 191, 36, 0.08),
+          rgba(251, 191, 36, 0.03)
+        );
+        border: 1px solid rgba(251, 191, 36, 0.2);
+        border-radius: 10px;
+        padding: 14px 20px;
+        margin: 24px 0 10px;
+      }
+
+      .bonus-icon {
+        font-size: 24px;
+      }
+
+      .bonus-text h3 {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--warn);
+        margin-bottom: 2px;
+      }
+
+      .bonus-text p {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* ── SCORE SUMMARY ── */
+      .score-summary {
+        margin-top: 56px;
+        background: var(--surf);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        animation: fadeUp 0.5s ease both;
+      }
+
+      .score-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .score-header h2 {
+        font-size: 16px;
+        font-weight: 800;
+        flex: 1;
+      }
+
+      .score-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .score-cell {
+        padding: 20px;
+        border-right: 1px solid var(--border);
+        text-align: center;
+      }
+
+      .score-cell:last-child {
+        border-right: none;
+      }
+
+      .score-cell-label {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .score-cell-val {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 26px;
+        font-weight: 600;
+        line-height: 1;
+        margin-bottom: 4px;
+      }
+
+      .score-cell-max {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .score-footer {
+        padding: 16px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .score-total-label {
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .score-total-val {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      /* ── PROGRESS BAR ── */
+      .progress-wrap {
+        height: 3px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+        margin-top: 32px;
+        margin-bottom: 40px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 2px;
+        background: linear-gradient(
+          90deg,
+          var(--accent),
+          var(--blue),
+          var(--purple)
+        );
+        width: 0;
+        transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      /* ── SCROLL TO TOP ── */
+      .back-top {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        width: 40px;
+        height: 40px;
+        background: var(--surf2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 50;
+        opacity: 0;
+        transform: translateY(10px);
+        transition: all 0.2s;
+        font-size: 16px;
+        color: var(--muted);
+      }
+
+      .back-top.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .back-top:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 640px) {
+        .hero,
+        .main {
+          padding-left: 20px;
+          padding-right: 20px;
+        }
+        .score-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .topbar {
+          padding: 0 16px;
+        }
+        .topbar-nav {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-logo">
+        <span class="dot"></span>
+        GABARITO · LABORATÓRIO SQL
+      </div>
+      <nav class="topbar-nav">
+        <button class="nav-btn active" onclick="scrollToBlock('b1')">
+          Básico
+        </button>
+        <button class="nav-btn" onclick="scrollToBlock('b2')">
+          Intermediário
+        </button>
+        <button class="nav-btn" onclick="scrollToBlock('b3')">Avançado</button>
+        <button class="nav-btn" onclick="scrollToBlock('b4')">Bônus</button>
+      </nav>
+      <div class="topbar-pts">
+        Total: <span id="totalOpened">0</span> / 9 abertos
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-eyebrow">Loja de Eletrônicos · MySQL</div>
+      <h1>Gabarito do<br /><em>Laboratório SQL</em></h1>
+      <p class="hero-sub">
+        Confira as soluções comentadas de cada desafio. Clique em qualquer card
+        para expandir a query esperada, a explicação e um exemplo do resultado.
+      </p>
+      <div class="hero-chips">
+        <div class="chip">
+          <span class="pip" style="background: #00e5a0"></span>9 desafios
+          resolvidos
+        </div>
+        <div class="chip">
+          <span class="pip" style="background: #4f8cff"></span>Banco:
+          loja_eletronicos
+        </div>
+        <div class="chip">
+          <span class="pip" style="background: #fbbf24"></span>23 pts + 5 bônus
+        </div>
+        <div class="chip">
+          <span class="pip" style="background: #a78bfa"></span>Comentários em
+          cada query
+        </div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <!-- BLOCO 1 -->
+      <div class="block-header" id="b1" style="animation-delay: 0.05s">
+        <div
+          class="block-num"
+          style="background: rgba(0, 229, 160, 0.12); color: #00e5a0"
+        >
+          1
+        </div>
+        <div class="block-info">
+          <div class="block-title" style="color: #00e5a0">Bloco Básico</div>
+          <div class="block-desc">SELECT, filtros, ORDER BY, GROUP BY</div>
+        </div>
+        <div
+          class="block-pts"
+          style="
+            background: rgba(0, 229, 160, 0.08);
+            border: 1px solid rgba(0, 229, 160, 0.2);
+            color: #00e5a0;
+          "
+        >
+          6 pts
+        </div>
+      </div>
+
+      <!-- D01 -->
+      <div class="card" style="animation-delay: 0.08s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(0, 229, 160, 0.1);
+              color: #00e5a0;
+              border: 1px solid rgba(0, 229, 160, 0.2);
+            "
+            >SELECT & JOIN</span
+          >
+          <span class="card-title">Desafio 01 — Smartphones por preço</span>
+          <span class="card-pts">2 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #00e5a0">Enunciado</div>
+            <div class="enunciado-text">
+              Liste o <strong>nome, preço e estoque</strong> de todos os
+              produtos da categoria <strong>'Smartphones'</strong>, ordenados
+              pelo preço do maior para o menor.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    p.nome_produto,
+    p.preco,
+    p.estoque
+<span class="kw">FROM</span> produtos p
+<span class="kw">INNER JOIN</span> categorias c <span class="kw">ON</span> p.id_categoria <span class="op">=</span> c.id_categoria
+<span class="kw">WHERE</span> c.nome <span class="op">=</span> <span class="str">'Smartphones'</span>
+<span class="kw">ORDER BY</span> p.preco <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="explanation">
+              O <code>INNER JOIN</code> une produtos com categorias pelo
+              <code>id_categoria</code>. Filtrar pelo
+              <strong>nome da categoria</strong> (e não pelo ID) torna a query
+              mais legível e resistente a mudanças no banco.
+              <code>ORDER BY preco DESC</code> garante a ordenação decrescente.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (5 linhas)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>nome_produto</th>
+                  <th>preco</th>
+                  <th>estoque</th>
+                </tr>
+                <tr>
+                  <td>iPhone 15 128GB</td>
+                  <td>5299.00</td>
+                  <td>12</td>
+                </tr>
+                <tr>
+                  <td>iPhone 14 256GB</td>
+                  <td>4499.00</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td>Samsung Galaxy S24</td>
+                  <td>4199.00</td>
+                  <td>18</td>
+                </tr>
+                <tr>
+                  <td>Motorola Edge 40</td>
+                  <td>2099.00</td>
+                  <td>25</td>
+                </tr>
+                <tr>
+                  <td>Xiaomi Redmi Note 13</td>
+                  <td>999.00</td>
+                  <td>40</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D02 -->
+      <div class="card" style="animation-delay: 0.11s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(0, 229, 160, 0.1);
+              color: #00e5a0;
+              border: 1px solid rgba(0, 229, 160, 0.2);
+            "
+            >WHERE & DATE</span
+          >
+          <span class="card-title">Desafio 02 — Clientes de SP em 2024</span>
+          <span class="card-pts">2 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #00e5a0">Enunciado</div>
+            <div class="enunciado-text">
+              Exiba o <strong>nome e e-mail</strong> dos clientes que se
+              cadastraram em <strong>2024</strong>, que moram no estado de
+              <strong>SP</strong>, ordenados pelo nome.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    nome,
+    email
+<span class="kw">FROM</span> clientes
+<span class="kw">WHERE</span> <span class="fn">YEAR</span>(data_cadastro) <span class="op">=</span> <span class="num">2024</span>
+  <span class="kw">AND</span> estado <span class="op">=</span> <span class="str">'SP'</span>
+<span class="kw">ORDER BY</span> nome <span class="kw">ASC</span>;
+
+<span class="cm">-- Alternativa igualmente válida com BETWEEN:</span>
+<span class="cm">-- WHERE data_cadastro BETWEEN '2024-01-01' AND '2024-12-31'</span></pre>
+            </div>
+            <div class="explanation">
+              <code>YEAR(data_cadastro)</code> extrai apenas o ano da data.
+              Também é válido usar
+              <code>BETWEEN '2024-01-01' AND '2024-12-31'</code>. O filtro de
+              estado usa <code>CHAR(2)</code>, então a comparação é
+              case-sensitive — <strong>'SP'</strong> em maiúsculas.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (2 linhas)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>nome</th>
+                  <th>email</th>
+                </tr>
+                <tr>
+                  <td>Ana Lima Duplicate</td>
+                  <td>ana.lima@email.com</td>
+                </tr>
+                <tr>
+                  <td>Karen Dup</td>
+                  <td>karen.oli@email.com</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D03 -->
+      <div class="card" style="animation-delay: 0.14s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(0, 229, 160, 0.1);
+              color: #00e5a0;
+              border: 1px solid rgba(0, 229, 160, 0.2);
+            "
+            >GROUP BY & HAVING</span
+          >
+          <span class="card-title">Desafio 03 — Pedidos por status</span>
+          <span class="card-pts">2 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #00e5a0">Enunciado</div>
+            <div class="enunciado-text">
+              Quantos pedidos cada <strong>status</strong> possui? Exiba o
+              status e a quantidade, mostrando apenas os status com
+              <strong>mais de 2 pedidos</strong>.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    status,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> quantidade
+<span class="kw">FROM</span> pedidos
+<span class="kw">GROUP BY</span> status
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) <span class="op">></span> <span class="num">2</span>
+<span class="kw">ORDER BY</span> quantidade <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="explanation">
+              <code>GROUP BY status</code> agrupa os pedidos por valor de
+              status. <code>HAVING COUNT(*) &gt; 2</code> filtra somente os
+              grupos com mais de 2 registros — diferente de <code>WHERE</code>,
+              que filtra linhas <em>antes</em> do agrupamento.
+              <code>HAVING</code> filtra <em>depois</em>.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>status</th>
+                  <th>quantidade</th>
+                </tr>
+                <tr>
+                  <td>entregue</td>
+                  <td>32</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 2 -->
+      <div
+        class="block-header"
+        id="b2"
+        style="margin-top: 16px; animation-delay: 0.15s"
+      >
+        <div
+          class="block-num"
+          style="background: rgba(79, 140, 255, 0.12); color: #4f8cff"
+        >
+          2
+        </div>
+        <div class="block-info">
+          <div class="block-title" style="color: #4f8cff">
+            Bloco Intermediário
+          </div>
+          <div class="block-desc">JOINs, agregações e relatórios</div>
+        </div>
+        <div
+          class="block-pts"
+          style="
+            background: rgba(79, 140, 255, 0.08);
+            border: 1px solid rgba(79, 140, 255, 0.2);
+            color: #4f8cff;
+          "
+        >
+          9 pts
+        </div>
+      </div>
+
+      <!-- D04 -->
+      <div class="card" style="animation-delay: 0.17s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(79, 140, 255, 0.1);
+              color: #4f8cff;
+              border: 1px solid rgba(79, 140, 255, 0.2);
+            "
+            >LEFT JOIN</span
+          >
+          <span class="card-title">Desafio 04 — Clientes sem pedido</span>
+          <span class="card-pts">3 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">Enunciado</div>
+            <div class="enunciado-text">
+              Liste o <strong>nome e e-mail</strong> de todos os clientes que
+              <strong>nunca realizaram nenhum pedido</strong>.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    c.nome,
+    c.email
+<span class="kw">FROM</span> clientes c
+<span class="kw">LEFT JOIN</span> pedidos p <span class="kw">ON</span> c.id_cliente <span class="op">=</span> p.id_cliente
+<span class="kw">WHERE</span> p.id_pedido <span class="kw">IS NULL</span>;
+
+<span class="cm">-- Alternativa com NOT EXISTS (igualmente válida):</span>
+<span class="kw">SELECT</span> nome, email <span class="kw">FROM</span> clientes c
+<span class="kw">WHERE NOT EXISTS</span> (
+    <span class="kw">SELECT</span> <span class="num">1</span> <span class="kw">FROM</span> pedidos p
+    <span class="kw">WHERE</span> p.id_cliente <span class="op">=</span> c.id_cliente
+);</pre>
+            </div>
+            <div class="explanation">
+              O <code>LEFT JOIN</code> retorna <em>todos</em> os clientes, mesmo
+              sem correspondência na tabela pedidos. Quando não há pedido, as
+              colunas de pedidos ficam <code>NULL</code>. O filtro
+              <code>WHERE p.id_pedido IS NULL</code> isola exatamente esses
+              registros. <strong>INNER JOIN não funcionaria</strong> aqui, pois
+              excluiria clientes sem pedidos.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (1 linha)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>nome</th>
+                  <th>email</th>
+                </tr>
+                <tr>
+                  <td>Marcos Sem Pedido</td>
+                  <td>marcos.sp@email.com</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D05 -->
+      <div class="card" style="animation-delay: 0.19s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(79, 140, 255, 0.1);
+              color: #4f8cff;
+              border: 1px solid rgba(79, 140, 255, 0.2);
+            "
+            >MULTI-JOIN</span
+          >
+          <span class="card-title">Desafio 05 — Vendas por categoria</span>
+          <span class="card-pts">3 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">Enunciado</div>
+            <div class="enunciado-text">
+              Qual é o <strong>valor total vendido por categoria</strong>? Exiba
+              o nome da categoria e a soma de (quantidade × preco_unit), apenas
+              com pedidos <strong>entregue</strong>, do maior para o menor.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    cat.nome                              <span class="kw">AS</span> categoria,
+    <span class="fn">SUM</span>(i.quantidade <span class="op">*</span> i.preco_unit)    <span class="kw">AS</span> total_vendido
+<span class="kw">FROM</span> itens_pedido i
+<span class="kw">INNER JOIN</span> pedidos  p   <span class="kw">ON</span> i.id_pedido  <span class="op">=</span> p.id_pedido
+<span class="kw">INNER JOIN</span> produtos pr  <span class="kw">ON</span> i.id_produto <span class="op">=</span> pr.id_produto
+<span class="kw">INNER JOIN</span> categorias cat <span class="kw">ON</span> pr.id_categoria <span class="op">=</span> cat.id_categoria
+<span class="kw">WHERE</span> p.status <span class="op">=</span> <span class="str">'entregue'</span>
+<span class="kw">GROUP BY</span> cat.nome
+<span class="kw">ORDER BY</span> total_vendido <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="explanation">
+              Este desafio exige <strong>3 JOINs encadeados</strong>:
+              <code>itens_pedido → pedidos</code> (para filtrar por status),
+              <code>itens_pedido → produtos</code> (para acessar a categoria), e
+              <code>produtos → categorias</code> (para o nome). O cálculo
+              <code>quantidade * preco_unit</code> dentro do
+              <code>SUM()</code> é a chave para o valor correto.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D06 -->
+      <div class="card" style="animation-delay: 0.21s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(248, 113, 113, 0.1);
+              color: #f87171;
+              border: 1px solid rgba(248, 113, 113, 0.2);
+            "
+            >BUG REPORT</span
+          >
+          <span class="card-title">Desafio 06 — E-mails duplicados</span>
+          <span class="card-pts">3 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #f87171">Enunciado</div>
+            <div class="enunciado-text">
+              Identifique os <strong>e-mails duplicados</strong> na tabela
+              clientes, mostrando o e-mail e quantas vezes ele aparece.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    email,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> ocorrencias
+<span class="kw">FROM</span> clientes
+<span class="kw">GROUP BY</span> email
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) <span class="op">></span> <span class="num">1</span>
+<span class="kw">ORDER BY</span> ocorrencias <span class="kw">DESC</span>;</pre>
+            </div>
+            <div class="explanation">
+              Agrupar por <code>email</code> e filtrar com
+              <code>HAVING COUNT(*) &gt; 1</code> é o padrão clássico para
+              detectar duplicatas. Esta técnica é amplamente usada em manutenção
+              e limpeza de dados em ambientes reais.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (3 linhas)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>email</th>
+                  <th>ocorrencias</th>
+                </tr>
+                <tr>
+                  <td>ana.lima@email.com</td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td>bruno.souza@email.com</td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td>karen.oli@email.com</td>
+                  <td>2</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 3 -->
+      <div
+        class="block-header"
+        id="b3"
+        style="margin-top: 16px; animation-delay: 0.22s"
+      >
+        <div
+          class="block-num"
+          style="background: rgba(167, 139, 250, 0.12); color: #a78bfa"
+        >
+          3
+        </div>
+        <div class="block-info">
+          <div class="block-title" style="color: #a78bfa">Bloco Avançado</div>
+          <div class="block-desc">Subqueries, Views e análise de dados</div>
+        </div>
+        <div
+          class="block-pts"
+          style="
+            background: rgba(167, 139, 250, 0.08);
+            border: 1px solid rgba(167, 139, 250, 0.2);
+            color: #a78bfa;
+          "
+        >
+          8 pts
+        </div>
+      </div>
+
+      <!-- D07 -->
+      <div class="card" style="animation-delay: 0.24s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(167, 139, 250, 0.1);
+              color: #a78bfa;
+              border: 1px solid rgba(167, 139, 250, 0.2);
+            "
+            >SUBQUERY</span
+          >
+          <span class="card-title">Desafio 07 — Produtos acima da média</span>
+          <span class="card-pts">4 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #a78bfa">Enunciado</div>
+            <div class="enunciado-text">
+              Liste o <strong>nome e preço</strong> de todos os produtos cujo
+              preço está <strong>acima da média</strong> de preço dos produtos
+              ativos.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    nome_produto,
+    preco
+<span class="kw">FROM</span> produtos
+<span class="kw">WHERE</span> ativo <span class="op">=</span> <span class="num">1</span>
+  <span class="kw">AND</span> preco <span class="op">></span> (
+      <span class="kw">SELECT</span> <span class="fn">AVG</span>(preco)
+      <span class="kw">FROM</span> produtos
+      <span class="kw">WHERE</span> ativo <span class="op">=</span> <span class="num">1</span>
+  )
+<span class="kw">ORDER BY</span> preco <span class="kw">DESC</span>;
+
+<span class="cm">-- A subquery calcula a média dinamicamente (~2.684,72)</span>
+<span class="cm">-- Usar valor fixo (ex: WHERE preco > 2684) NÃO é aceito</span></pre>
+            </div>
+            <div class="explanation">
+              A subquery
+              <code>(SELECT AVG(preco) FROM produtos WHERE ativo = 1)</code> é
+              calculada <em>uma única vez</em> pelo banco e usada como
+              referência dinâmica. Isso garante que o resultado se adapte se os
+              preços forem alterados. Inserir o valor médio manualmente na query
+              é uma <strong>prática ruim</strong> e não é aceita neste desafio.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D08 -->
+      <div class="card" style="animation-delay: 0.26s">
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(167, 139, 250, 0.1);
+              color: #a78bfa;
+              border: 1px solid rgba(167, 139, 250, 0.2);
+            "
+            >CREATE VIEW</span
+          >
+          <span class="card-title">Desafio 08 — View de estoque crítico</span>
+          <span class="card-pts">4 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #a78bfa">Enunciado</div>
+            <div class="enunciado-text">
+              Crie uma VIEW chamada <strong>vw_estoque_critico</strong> com
+              produtos ativos com estoque menor que 5 unidades. Em seguida,
+              consulte a view.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="cm">-- Passo 1: Criar a View</span>
+<span class="kw">CREATE VIEW</span> vw_estoque_critico <span class="kw">AS</span>
+<span class="kw">SELECT</span>
+    p.nome_produto,
+    cat.nome   <span class="kw">AS</span> categoria,
+    p.estoque
+<span class="kw">FROM</span> produtos p
+<span class="kw">INNER JOIN</span> categorias cat <span class="kw">ON</span> p.id_categoria <span class="op">=</span> cat.id_categoria
+<span class="kw">WHERE</span> p.ativo   <span class="op">=</span> <span class="num">1</span>
+  <span class="kw">AND</span> p.estoque <span class="op"><</span> <span class="num">5</span>;
+
+<span class="cm">-- Passo 2: Consultar a View</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> vw_estoque_critico
+<span class="kw">ORDER BY</span> estoque <span class="kw">ASC</span>;</pre>
+            </div>
+            <div class="explanation">
+              A VIEW não armazena dados — ela é uma
+              <strong>consulta salva</strong> que pode ser reutilizada como se
+              fosse uma tabela. O JOIN com <code>categorias</code> é necessário
+              para exibir o <em>nome</em> da categoria em vez do ID. A view
+              filtra apenas produtos <code>ativo = 1</code>, garantindo que
+              itens descontinuados não apareçam.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (5 linhas)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>nome_produto</th>
+                  <th>categoria</th>
+                  <th>estoque</th>
+                </tr>
+                <tr>
+                  <td>Webcam Logitech C920</td>
+                  <td>Periféricos</td>
+                  <td>2</td>
+                </tr>
+                <tr>
+                  <td>iPhone 14 256GB</td>
+                  <td>Smartphones</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td>Sony ZV-E10</td>
+                  <td>Câmeras</td>
+                  <td>3</td>
+                </tr>
+                <tr>
+                  <td>MacBook Air M2</td>
+                  <td>Notebooks</td>
+                  <td>4</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BONUS -->
+      <div class="bonus-banner" id="b4">
+        <div class="bonus-icon">🏆</div>
+        <div class="bonus-text">
+          <h3>Desafio Bônus — Opcional</h3>
+          <p>Relatório gerencial completo · +5 pontos extras</p>
+        </div>
+      </div>
+
+      <!-- D09 -->
+      <div
+        class="card"
+        style="animation-delay: 0.28s; border-color: rgba(251, 191, 36, 0.15)"
+      >
+        <div class="card-header" onclick="toggle(this)">
+          <span
+            class="card-tag"
+            style="
+              background: rgba(251, 191, 36, 0.1);
+              color: #fbbf24;
+              border: 1px solid rgba(251, 191, 36, 0.2);
+            "
+            >RELATÓRIO</span
+          >
+          <span class="card-title"
+            >Desafio 09 — Top 10 clientes por valor gasto</span
+          >
+          <span class="card-pts">+5 pts</span>
+          <svg
+            class="card-chevron"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </div>
+        <div class="card-body">
+          <div class="card-section">
+            <div class="section-label" style="color: #fbbf24">Enunciado</div>
+            <div class="enunciado-text">
+              Monte um relatório com:
+              <strong
+                >nome, cidade, total de pedidos, valor total gasto e ticket
+                médio</strong
+              >
+              por pedido. Apenas pedidos <strong>entregue</strong>. Ordenar por
+              valor total DESC, <strong>LIMIT 10</strong>.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="section-label" style="color: #4f8cff">
+              Query Esperada
+            </div>
+            <div class="code-wrap">
+              <div class="code-topbar">
+                <span class="code-lang">SQL</span>
+                <button class="copy-btn" onclick="copyCode(this)">
+                  ⎘ Copiar
+                </button>
+              </div>
+              <pre><span class="kw">SELECT</span>
+    c.nome,
+    c.cidade,
+    <span class="fn">COUNT</span>(p.id_pedido)              <span class="kw">AS</span> total_pedidos,
+    <span class="fn">SUM</span>(p.total)                    <span class="kw">AS</span> valor_total,
+    <span class="fn">ROUND</span>(<span class="fn">SUM</span>(p.total) <span class="op">/</span> <span class="fn">COUNT</span>(p.id_pedido), <span class="num">2</span>)
+                                    <span class="kw">AS</span> ticket_medio
+<span class="kw">FROM</span> clientes c
+<span class="kw">INNER JOIN</span> pedidos p <span class="kw">ON</span> c.id_cliente <span class="op">=</span> p.id_cliente
+<span class="kw">WHERE</span> p.status <span class="op">=</span> <span class="str">'entregue'</span>
+<span class="kw">GROUP BY</span> c.id_cliente, c.nome, c.cidade
+<span class="kw">ORDER BY</span> valor_total <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> <span class="num">10</span>;</pre>
+            </div>
+            <div class="explanation">
+              O <strong>ticket médio</strong> é calculado dividindo
+              <code>SUM(total)</code> por <code>COUNT(id_pedido)</code>. O
+              <code>ROUND(..., 2)</code> formata o resultado com 2 casas
+              decimais. É boa prática incluir <code>id_cliente</code> no
+              <code>GROUP BY</code> para evitar conflitos quando dois clientes
+              têm o mesmo nome. <code>LIMIT 10</code> retorna apenas os 10
+              primeiros.
+            </div>
+          </div>
+          <div class="card-section">
+            <div class="result-label">Resultado esperado (top 5 exibidos)</div>
+            <div class="result-table-wrap">
+              <table class="result">
+                <tr>
+                  <th>nome</th>
+                  <th>cidade</th>
+                  <th>total_pedidos</th>
+                  <th>valor_total</th>
+                  <th>ticket_medio</th>
+                </tr>
+                <tr>
+                  <td>Karen Oliveira</td>
+                  <td>Campinas</td>
+                  <td>2</td>
+                  <td>14798.00</td>
+                  <td>7399.00</td>
+                </tr>
+                <tr>
+                  <td>Lucas Carvalho</td>
+                  <td>São Paulo</td>
+                  <td>2</td>
+                  <td>9147.00</td>
+                  <td>4573.50</td>
+                </tr>
+                <tr>
+                  <td>Ana Lima</td>
+                  <td>São Paulo</td>
+                  <td>3</td>
+                  <td>8696.00</td>
+                  <td>2898.67</td>
+                </tr>
+                <tr>
+                  <td>João Pedro Silva</td>
+                  <td>São Paulo</td>
+                  <td>2</td>
+                  <td>6357.00</td>
+                  <td>3178.50</td>
+                </tr>
+                <tr>
+                  <td>Carla Mendes</td>
+                  <td>Belo Horizonte</td>
+                  <td>2</td>
+                  <td>6298.00</td>
+                  <td>3149.00</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCORE SUMMARY -->
+      <div class="score-summary">
+        <div class="score-header">
+          <div style="font-size: 20px">📊</div>
+          <h2>Resumo de Pontuação</h2>
+          <div
+            style="
+              font-family: &quot;IBM Plex Mono&quot;, monospace;
+              font-size: 11px;
+              color: var(--muted);
+            "
+          >
+            Máximo atingível
+          </div>
+        </div>
+        <div class="score-grid">
+          <div class="score-cell">
+            <div class="score-cell-label">Bloco Básico</div>
+            <div class="score-cell-val" style="color: #00e5a0">6</div>
+            <div class="score-cell-max">/ 6 pts</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-cell-label">Intermediário</div>
+            <div class="score-cell-val" style="color: #4f8cff">9</div>
+            <div class="score-cell-max">/ 9 pts</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-cell-label">Avançado</div>
+            <div class="score-cell-val" style="color: #a78bfa">8</div>
+            <div class="score-cell-max">/ 8 pts</div>
+          </div>
+          <div class="score-cell">
+            <div class="score-cell-label">Bônus</div>
+            <div class="score-cell-val" style="color: #fbbf24">+5</div>
+            <div class="score-cell-max">opcional</div>
+          </div>
+        </div>
+        <div class="score-footer">
+          <div class="score-total-label">Pontuação total (sem bônus)</div>
+          <div class="score-total-val">23 pts</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BACK TO TOP -->
+    <button
+      class="back-top"
+      id="backTop"
+      onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+    >
+      ↑
+    </button>
+
+    <script>
+      let openCount = 0;
+
+      function toggle(header) {
+        const card = header.closest(".card");
+        const wasOpen = card.classList.contains("open");
+        card.classList.toggle("open");
+        openCount += wasOpen ? -1 : 1;
+        document.getElementById("totalOpened").textContent = Math.max(
+          0,
+          openCount,
+        );
+        updateProgress();
+      }
+
+      function updateProgress() {
+        const pct = (openCount / 9) * 100;
+        document.getElementById("progressFill").style.width = pct + "%";
+      }
+
+      function scrollToBlock(id) {
+        document
+          .getElementById(id)
+          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document
+          .querySelectorAll(".nav-btn")
+          .forEach((b) => b.classList.remove("active"));
+        const map = { b1: 0, b2: 1, b3: 2, b4: 3 };
+        document.querySelectorAll(".nav-btn")[map[id]]?.classList.add("active");
+      }
+
+      function copyCode(btn) {
+        const pre = btn.closest(".code-wrap").querySelector("pre");
+        const text = pre.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          btn.textContent = "✓ Copiado";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = "⎘ Copiar";
+            btn.classList.remove("copied");
+          }, 2000);
+        });
+      }
+
+      // Back to top
+      window.addEventListener("scroll", () => {
+        const btn = document.getElementById("backTop");
+        btn.classList.toggle("show", window.scrollY > 300);
+      });
+
+      // Animate progress bar on load
+      setTimeout(() => {
+        document.getElementById("progressFill").style.width = "0%";
+      }, 100);
+
+      // Highlight active nav on scroll
+      const blocks = ["b1", "b2", "b3", "b4"];
+      window.addEventListener("scroll", () => {
+        let current = "b1";
+        blocks.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && window.scrollY >= el.offsetTop - 80) current = id;
+        });
+        const map = { b1: 0, b2: 1, b3: 2, b4: 3 };
+        document.querySelectorAll(".nav-btn").forEach((b, i) => {
+          b.classList.toggle("active", i === map[current]);
+        });
+      });
+    </script>
+  </body>
+</html>
